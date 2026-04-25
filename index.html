@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>LOVE</title>
+<style>
+body{margin:0;background:black;overflow:hidden;}
+canvas{display:block;}
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<script>
+const c=document.getElementById("c");
+const ctx=c.getContext("2d");
+
+// ===== FIX SIZE (QUAN TRỌNG) =====
+
+let W,H;
+function updateSize(){
+  W=c.width=window.innerWidth;
+  H=c.height=window.innerHeight;
+}
+updateSize();
+window.onresize=updateSize;
+
+// ===== RAIN =====
+const letters="I LOVE YOU";
+const drops=Array(Math.floor(W/25)).fill(0);
+
+// ===== HEART =====
+function heart(){
+  const pts=[];
+  
+  for(let t=0;t<Math.PI*2;t+=0.02){
+
+    let x = 16 * Math.pow(Math.sin(t), 3);
+    let y = 13*Math.cos(t) 
+          - 5*Math.cos(2*t) 
+          - 2*Math.cos(3*t) 
+          - Math.cos(4*t);
+
+    y = -y;
+
+    const scale = 12;
+
+    pts.push({
+      x: W/2 + x * scale,
+      y: H/2 + y * scale
+    });
+  }
+
+  return pts;
+}
+
+const points=heart();
+
+// ===== TÂM ANH =====
+const texts=points.map((p,i)=>({
+  x:p.x,
+  y:p.y,
+  a:i,
+  skip: i % 2   // 🔥 chỉ lấy 1/2 điểm → đỡ dày
+}));
+
+// ===== BÉ IU =====
+
+let stage=0;
+let time=0;
+
+const love=[];
+for(let i=0;i<100;i++){
+  love.push({
+    x:W/2,
+    y:H/2,
+    vx:(Math.random()-0.5)*2,
+    vy:(Math.random()-0.5)*2
+  });
+}
+
+// ===== RAIN =====
+function rain(){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle="#ff4fd8";
+  ctx.font="18px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    ctx.fillText(
+      letters[Math.floor(Math.random()*letters.length)],
+      i*25,
+      drops[i]*20
+    );
+
+    if(drops[i]*20>H) drops[i]=0;
+    drops[i]++;
+
+
+  }
+}
+
+// ===== HEART =====
+function heartDraw(){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,W,H);
+
+  time+=0.03;
+
+  ctx.fillStyle="#ff4fd8";
+  ctx.font="20px monospace";
+  ctx.textAlign="center";
+  ctx.shadowColor="#ff4fd8";
+  ctx.shadowBlur=10;
+
+  for(let i=0;i<texts.length;i++){
+    let p=texts[i];
+
+    if(p.skip) continue;
+
+    let x = p.x + Math.cos(time*2 + p.a) * 2;
+    let y = p.y + Math.sin(time*2 + p.a) * 2;
+
+    ctx.fillText("TÂM ANH",x,y);
+  }
+
+  // 💖 CHỮ GIỮA TIM (CHỈ VẼ 1 LẦN)
+  ctx.font="30px monospace";
+  ctx.shadowBlur=25;
+  ctx.fillText("💖 TÂM ANH 💖",W/2,H/2);
+}
+
+// ===== LOVE =====
+function loveDraw(){
+  ctx.fillStyle="rgba(0,0,0,0.15)";
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle="#ff4fd8";
+  ctx.font="18px monospace";
+  ctx.textAlign="center";
+
+  for(let p of love){
+    ctx.fillText("bé iu",p.x,p.y);
+
+    p.x+=p.vx;
+    p.y+=p.vy;
+
+    if(p.x<0||p.x>W||p.y<0||p.y>H){
+      p.x=W/2;
+      p.y=H/2;
+    }
+  }
+}
+
+// ===== LOOP =====
+function loop(){
+  if(stage===0) rain();
+  else if(stage===1) heartDraw();
+  else loveDraw();
+
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ===== TIMING =====
+setTimeout(()=>stage=1,4000);
+setTimeout(()=>stage=2,8000);
+</script>
+
+</body>
+</html>
